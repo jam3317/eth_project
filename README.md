@@ -29,6 +29,42 @@ npm run test:gas     # tests + gas report
 npm run coverage     # test coverage report (coverage/index.html)
 ```
 
+## Web app (Tier 2)
+
+A static React site in `web/` (Vite + React + TypeScript + ethers v6). No server, no database: every screen is built from contract calls and events.
+
+| Screen | Route | What you can do |
+| --- | --- | --- |
+| Auction list (W2) | `#/` | All auctions, phase badge, countdown |
+| Create (W3) | `#/create` | Seller form, "시연 모드" preset (2 min / 2 min) |
+| Auction detail (W4) | `#/auction/1` | Commit → Reveal → Finalize → Withdraw, depending on the phase |
+| My bids (W5) | `#/my` | Saved secrets, export / import JSON |
+| Verifier (W6) | `#/verify/1` | Event timeline, independent winner check, commitment checker |
+
+Bid secrets (amount + nonce) are saved in the browser **before** the commit is sent, and never leave the browser.
+
+### Run it locally (3 terminals)
+
+```bash
+npm run node                 # 1) local blockchain on :8545 (keep it running)
+npm run deploy:local         # 2) deploy the contract → 0x5FbDB2315678afecb367f032d93F642f64180aa3
+npm run web:install          # 3) first time only
+npm run web:dev              #    then open http://localhost:5173
+```
+
+In MetaMask: add network **Hardhat Local** (RPC `http://127.0.0.1:8545`, chain ID `31337`), then import one of the test accounts that `npm run node` prints. Those keys are public test keys: never send real ETH to them.
+If you restart `npm run node`, MetaMask may show a nonce error: Settings → Advanced → **Clear activity tab data**.
+
+After changing the contract: `npx hardhat compile` then `npm run web:sync-abi`.
+
+### Build for Sepolia
+
+```bash
+VITE_CHAIN_ID=11155111 VITE_RPC_URL=https://… VITE_AUCTION_ADDRESS=0x… VITE_DEPLOY_BLOCK=… npm run web:build
+```
+
+The `web/dist/` folder can be uploaded to any static host (GitHub Pages, Vercel).
+
 ## Project layout
 
 ```text
@@ -39,6 +75,9 @@ test/SealedBidAuction.test.ts tests, named after the spec (FR-xx, S1~S5, E1~E16)
 scripts/demo.ts               scenario S1 end to end (FR-H04)
 scripts/deploy.ts             deploy (+ Etherscan verify on Sepolia)
 hardhat.config.ts             compiler 0.8.28, optimizer on, EVM cancun
+web/                          the web app (see "Web app" above)
+  src/lib/                    chain reads, wallet, commitment, secret storage, error messages
+  src/pages/                  one file per screen
 ```
 
 ## Spec coverage

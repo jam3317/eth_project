@@ -17,3 +17,6 @@ coverage.json
 # 맥이 폴더마다 몰래 만드는 파일
 .DS_Store
 
+
+# Web app build output
+dist/
